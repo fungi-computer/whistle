@@ -1,5 +1,14 @@
 # @fungi.computer/whistle
 
+## 0.3.1
+
+### Patch Changes
+
+- Changes since 0.3.0:
+
+  - fix(agar): mark contract construction pure so unused schemas drop from App
+    backends
+
 ## 0.3.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 import * as z from "zod";
 
-const json = z.json();
+const json = /* @__PURE__ */ z.json();
 /** Preserve readonly domain collections while deriving contracts from schemas. */
 export type ReadonlySchemaValue<T> = T extends (infer Item)[]
   ? readonly ReadonlySchemaValue<Item>[]
@@ -9,7 +9,7 @@ export type ReadonlySchemaValue<T> = T extends (infer Item)[]
     : T;
 
 /** Host-owned availability carried by every discovered agent row. */
-export const WhistleAvailabilitySchema = z.lazy(() =>
+export const WhistleAvailabilitySchema = /* @__PURE__ */ z.lazy(() =>
   z.discriminatedUnion("status", [
     z
       .object({
@@ -36,7 +36,7 @@ export type WhistleJsonValue = ReadonlySchemaValue<
 >;
 
 /** One JSON object, used for action schemas and custom presentation data. */
-export const WhistleJsonObjectSchema = z.lazy(() =>
+export const WhistleJsonObjectSchema = /* @__PURE__ */ z.lazy(() =>
   z.record(z.string(), WhistleJsonValueSchema),
 );
 /** A JSON object accepted at Whistle transport boundaries. */
@@ -53,7 +53,7 @@ export const parseJsonObject: typeof WhistleJsonObjectSchema.parse = (value) =>
   WhistleJsonObjectSchema.parse(value);
 
 /** General portable failure data for adapters that cross a transport. */
-export const WhistleFailureSchema = z.lazy(() =>
+export const WhistleFailureSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       code: z.string().min(1).max(160),
@@ -78,7 +78,7 @@ export type WhistleActionSchema = ReadonlySchemaValue<
   z.output<typeof WhistleActionSchemaSchema>
 >;
 
-const meaningful = z.lazy(() =>
+const meaningful = /* @__PURE__ */ z.lazy(() =>
   z.string().refine((value) => value.trim().length > 0),
 );
 
@@ -89,7 +89,7 @@ export type WhistleAvailability = ReadonlySchemaValue<
 >;
 
 /** Validate renderer-neutral presentation data attached to an action. */
-export const WhistleActionPresentationSchema = z.lazy(() =>
+export const WhistleActionPresentationSchema = /* @__PURE__ */ z.lazy(() =>
   z.union([
     z.object({ type: z.literal("action") }).strict(),
     z
@@ -132,7 +132,7 @@ export type WhistleActionPresentation = ReadonlySchemaValue<
 >;
 
 /** Validate the serializable action contract carried by a command. */
-export const WhistleActionDataSchema = z.lazy(() =>
+export const WhistleActionDataSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       inputSchema: WhistleActionSchemaSchema.optional(),
@@ -146,7 +146,7 @@ export type WhistleAction = ReadonlySchemaValue<
   z.output<typeof WhistleActionDataSchema>
 >;
 
-const safeOrder = z.lazy(() =>
+const safeOrder = /* @__PURE__ */ z.lazy(() =>
   z
     .number()
     .int()
@@ -154,7 +154,7 @@ const safeOrder = z.lazy(() =>
 );
 
 /** Validate aliases and argument mapping metadata for slash commands. */
-export const WhistleSlashArgumentsSchema = z.lazy(() =>
+export const WhistleSlashArgumentsSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       hint: meaningful.pipe(z.string().max(120)),
@@ -194,11 +194,11 @@ export type WhistleSlashWord = ReadonlySchemaValue<
   NonNullable<z.output<typeof WhistleSlashArgumentsSchema>["words"]>[number]
 >;
 
-const orderedProjectionSchema = z.lazy(() =>
+const orderedProjectionSchema = /* @__PURE__ */ z.lazy(() =>
   z.object({ order: safeOrder.optional() }).strict(),
 );
 /** Validate explicit membership and ordering across Whistle surfaces. */
-export const WhistleCommandProjectionsSchema = z.lazy(() =>
+export const WhistleCommandProjectionsSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       bindings: z
@@ -236,7 +236,7 @@ export type WhistleCommandProjections = ReadonlySchemaValue<
 >;
 
 /** Validate data-only command definitions supplied by an adapter. */
-export const WhistleCommandDefinitionSchema = z.lazy(() =>
+export const WhistleCommandDefinitionSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       id: meaningful.refine((value) => !value.includes(":")),
@@ -272,7 +272,7 @@ export const parseCommandDefinition: typeof WhistleCommandDefinitionSchema.parse
   (value) => WhistleCommandDefinitionSchema.parse(value);
 
 /** Semantic action data; client presentation is intentionally not wire data. */
-const WhistleAgentActionSchema = z.lazy(() =>
+const WhistleAgentActionSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       inputSchema: WhistleActionSchemaSchema.optional(),
@@ -286,7 +286,7 @@ const WhistleAgentActionSchema = z.lazy(() =>
  * Only Whistle mints one (a wire row carries one a Whistle minted); never
  * build or parse it, and name and execute a command by its typed key.
  */
-export const WhistleCommandIdSchema = z
+export const WhistleCommandIdSchema = /* @__PURE__ */ z
   .string()
   .min(1)
   .brand<"WhistleCommandId">();
@@ -295,7 +295,7 @@ export const WhistleCommandIdSchema = z
 export type WhistleCommandId = z.output<typeof WhistleCommandIdSchema>;
 
 /** One neutral agent row emitted by Whistle's `snapshot.agent` projection. */
-export const WhistleAgentProjectionSchema = z.lazy(() =>
+export const WhistleAgentProjectionSchema = /* @__PURE__ */ z.lazy(() =>
   z
     .object({
       // A handle minted by the Whistle that emitted this row.
@@ -319,7 +319,7 @@ export type WhistleAgentProjectionData = z.output<
 >;
 
 /** A neutral Whistle agent projection collection. */
-export const WhistleAgentProjectionsSchema = z.array(
+export const WhistleAgentProjectionsSchema = /* @__PURE__ */ z.array(
   WhistleAgentProjectionSchema,
 );
 
@@ -330,13 +330,19 @@ export const parse: typeof WhistleAgentProjectionsSchema.parse = (value) =>
 /** Longest prompt answer or message an interaction carries. */
 export const interactionTextLimit = 8192;
 
-const shortText = meaningful.pipe(z.string().max(interactionTextLimit));
+const shortText = /* @__PURE__ */ meaningful.pipe(
+  /* @__PURE__ */ z.string().max(interactionTextLimit),
+);
 /** A modal title: human words, short enough to read at a glance. */
 export const interactionTitleLimit = 60;
-const promptTitle = meaningful.pipe(z.string().max(interactionTitleLimit));
-const webUrl = z.url({ protocol: /^https?$/u });
+const promptTitle = /* @__PURE__ */ meaningful.pipe(
+  /* @__PURE__ */ z.string().max(interactionTitleLimit),
+);
+const webUrl = /* @__PURE__ */ z.url({ protocol: /^https?$/u });
 
-const fact = z.object({ label: shortText, value: shortText }).strict();
+const fact = /* @__PURE__ */ z
+  .object({ label: shortText, value: shortText })
+  .strict();
 
 /**
  * The modal anatomy every prompt shares. `message` is the title (human words,
@@ -344,118 +350,125 @@ const fact = z.object({ label: shortText, value: shortText }).strict();
  */
 const modalFields = {
   /** One plain sentence under the title: what happened or what the choice does. */
-  summary: shortText.optional(),
+  summary: /* @__PURE__ */ shortText.optional(),
   /** Up to four short labelled values shown under the summary. */
-  facts: z.array(fact).max(4).optional(),
+  facts: /* @__PURE__ */ z.array(fact).max(4).optional(),
   /** Long user text; renderers show three lines and the rest under details. */
-  body: shortText.optional(),
+  body: /* @__PURE__ */ shortText.optional(),
   /** Short label for `body`, drawn in the facts' label column. */
-  bodyLabel: shortText.optional(),
+  bodyLabel: /* @__PURE__ */ shortText.optional(),
   /** Everything else (full text, IDs, paths, raw errors), shown on demand. */
-  details: z.array(fact).max(24).optional(),
+  details: /* @__PURE__ */ z.array(fact).max(24).optional(),
 };
 
 /** Validate renderer-neutral interaction prompts received from a host. */
-export const WhistlePromptSchema = z.discriminatedUnion("type", [
-  z
-    .object({
-      type: z.literal("choice"),
-      message: promptTitle,
-      ...modalFields,
-      /** The option `value` that is current: marked and focused first. */
-      current: shortText.optional(),
-      collapsedGroup: shortText.optional(),
-      options: z
-        .array(
-          z
-            .object({
-              value: shortText,
-              label: shortText,
-              description: shortText.optional(),
-              group: shortText.optional(),
-              /** Drawn in the error tone; list it last and confirm it next. */
-              destructive: z.literal(true).optional(),
-            })
-            .strict(),
-        )
-        .min(1)
-        .max(256),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("text"),
-      message: promptTitle,
-      ...modalFields,
-      placeholder: shortText.optional(),
-      secret: z.boolean().optional(),
-    })
-    .strict(),
-  z
-    .object({
-      type: z.literal("confirmation"),
-      message: promptTitle,
-      ...modalFields,
-      confirmLabel: shortText.optional(),
-      cancelLabel: shortText.optional(),
-      /** Irreversible: cancel comes first and is focused; confirm is error-toned. */
-      destructive: z.literal(true).optional(),
-    })
-    .strict(),
-  z
-    .object({
-      /** Options to pick from, with an Other line, answered in the composer. */
-      type: z.literal("decision"),
-      message: promptTitle,
-      ...modalFields,
-      /** The offered choices, recommended first; each `value` is unique. */
-      options: z
-        .array(
-          z
-            .object({
-              value: shortText,
-              label: shortText,
-              description: shortText.optional(),
-              /** Drawn in the error tone. */
-              destructive: z.literal(true).optional(),
-            })
-            .strict(),
-        )
-        .min(1)
-        .max(8)
-        .refine(
-          (options) =>
-            new Set(options.map((option) => option.value)).size ===
-            options.length,
-          "Decision option values must be unique",
-        ),
-      /** More than one option may be picked. */
-      multiple: z.boolean().optional(),
-      /** The last row, where the person writes their own answer; absent when only the options are offered. */
-      other: z
-        .object({
-          label: shortText,
-          placeholder: shortText.optional(),
-          maxLength: z.number().int().min(1).max(interactionTextLimit),
-          /** The option `value` answered when Enter is pressed on this row with nothing written. */
-          blank: shortText.optional(),
-        })
-        .strict()
-        .optional(),
-      /** The option `value` Esc answers; without it Esc postpones the decision. */
-      escape: shortText.optional(),
-    })
-    .strict()
-    .refine(
-      (prompt) =>
-        [prompt.escape, prompt.other?.blank].every(
-          (value) =>
-            value === undefined ||
-            prompt.options.some((option) => option.value === value),
-        ),
-      "A decision's escape and blank answers must be offered options",
-    ),
-]);
+export const WhistlePromptSchema = /* @__PURE__ */ z.discriminatedUnion(
+  "type",
+  [
+    /* @__PURE__ */ z
+      .object({
+        type: /* @__PURE__ */ z.literal("choice"),
+        message: promptTitle,
+        ...modalFields,
+        /** The option `value` that is current: marked and focused first. */
+        current: /* @__PURE__ */ shortText.optional(),
+        collapsedGroup: /* @__PURE__ */ shortText.optional(),
+        options: /* @__PURE__ */ z
+          .array(
+            /* @__PURE__ */ z
+              .object({
+                value: shortText,
+                label: shortText,
+                description: /* @__PURE__ */ shortText.optional(),
+                group: /* @__PURE__ */ shortText.optional(),
+                /** Drawn in the error tone; list it last and confirm it next. */
+                destructive: /* @__PURE__ */ z.literal(true).optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(256),
+      })
+      .strict(),
+    /* @__PURE__ */ z
+      .object({
+        type: /* @__PURE__ */ z.literal("text"),
+        message: promptTitle,
+        ...modalFields,
+        placeholder: /* @__PURE__ */ shortText.optional(),
+        secret: /* @__PURE__ */ z.boolean().optional(),
+      })
+      .strict(),
+    /* @__PURE__ */ z
+      .object({
+        type: /* @__PURE__ */ z.literal("confirmation"),
+        message: promptTitle,
+        ...modalFields,
+        confirmLabel: /* @__PURE__ */ shortText.optional(),
+        cancelLabel: /* @__PURE__ */ shortText.optional(),
+        /** Irreversible: cancel comes first and is focused; confirm is error-toned. */
+        destructive: /* @__PURE__ */ z.literal(true).optional(),
+      })
+      .strict(),
+    /* @__PURE__ */ z
+      .object({
+        /** Options to pick from, with an Other line, answered in the composer. */
+        type: /* @__PURE__ */ z.literal("decision"),
+        message: promptTitle,
+        ...modalFields,
+        /** The offered choices, recommended first; each `value` is unique. */
+        options: /* @__PURE__ */ z
+          .array(
+            /* @__PURE__ */ z
+              .object({
+                value: shortText,
+                label: shortText,
+                description: /* @__PURE__ */ shortText.optional(),
+                /** Drawn in the error tone. */
+                destructive: /* @__PURE__ */ z.literal(true).optional(),
+              })
+              .strict(),
+          )
+          .min(1)
+          .max(8)
+          .refine(
+            (options) =>
+              new Set(options.map((option) => option.value)).size ===
+              options.length,
+            "Decision option values must be unique",
+          ),
+        /** More than one option may be picked. */
+        multiple: /* @__PURE__ */ z.boolean().optional(),
+        /** The last row, where the person writes their own answer; absent when only the options are offered. */
+        other: /* @__PURE__ */ z
+          .object({
+            label: shortText,
+            placeholder: /* @__PURE__ */ shortText.optional(),
+            maxLength: /* @__PURE__ */ z
+              .number()
+              .int()
+              .min(1)
+              .max(interactionTextLimit),
+            /** The option `value` answered when Enter is pressed on this row with nothing written. */
+            blank: /* @__PURE__ */ shortText.optional(),
+          })
+          .strict()
+          .optional(),
+        /** The option `value` Esc answers; without it Esc postpones the decision. */
+        escape: /* @__PURE__ */ shortText.optional(),
+      })
+      .strict()
+      .refine(
+        (prompt) =>
+          [prompt.escape, prompt.other?.blank].every(
+            (value) =>
+              value === undefined ||
+              prompt.options.some((option) => option.value === value),
+          ),
+        "A decision's escape and blank answers must be offered options",
+      ),
+  ],
+);
 /** A renderer-neutral interaction prompt. */
 export type WhistlePrompt = ReadonlySchemaValue<
   z.output<typeof WhistlePromptSchema>
@@ -466,7 +479,7 @@ export type WhistlePromptOption = NonNullable<
 >;
 
 /** Validate interaction notices received from a host. */
-export const WhistleNoticeSchema = z.lazy(() =>
+export const WhistleNoticeSchema = /* @__PURE__ */ z.lazy(() =>
   z.discriminatedUnion("type", [
     z
       .object({
