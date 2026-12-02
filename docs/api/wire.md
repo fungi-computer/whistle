@@ -990,6 +990,7 @@ const WhistlePromptSchema: ZodDiscriminatedUnion<
             $strict
           >
         >;
+        submitOnSelect: ZodOptional<ZodLiteral<true>>;
         multiple: ZodOptional<ZodBoolean>;
         other: ZodOptional<
           ZodObject<

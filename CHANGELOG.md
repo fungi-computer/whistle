@@ -1,5 +1,13 @@
 # @fungi.computer/whistle
 
+## 0.4.0
+
+### Minor Changes
+
+- Changes since 0.3.1:
+
+  - feat(approvals): authorize exact member writes with a card tap
+
 ## 0.3.1
 
 ### Patch Changes

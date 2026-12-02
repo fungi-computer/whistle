@@ -183,6 +183,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      type: ZodLiteral<"decision">;
      message: ZodPipe<ZodLazy<...>, ZodString>;
      options: ZodArray<ZodObject<..., ...>>;
+     submitOnSelect: ZodOptional<ZodLiteral<...>>;
      multiple: ZodOptional<ZodBoolean>;
      other: ZodOptional<ZodObject<..., ...>>;
      escape: ZodOptional<ZodPipe<..., ...>>;
@@ -242,6 +243,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      type: "decision";
      message: string;
      options: object[];
+     submitOnSelect?: true;
      multiple?: boolean;
      other?: {
         label: string;
@@ -344,6 +346,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      type: "decision";
      message: string;
      options: object[];
+     submitOnSelect?: true;
      multiple?: boolean;
      other?: {
         label: string;
