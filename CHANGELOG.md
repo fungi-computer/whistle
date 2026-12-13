@@ -1,5 +1,13 @@
 # @fungi.computer/whistle
 
+## 0.4.1
+
+### Patch Changes
+
+- Changes since 0.4.0:
+
+  - fix(approvals): migrate records and disclose complete reviewed input
+
 ## 0.4.0
 
 ### Minor Changes

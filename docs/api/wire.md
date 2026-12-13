@@ -856,7 +856,7 @@ const WhistlePromptSchema: ZodDiscriminatedUnion<
             ZodObject<
               {
                 label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+                value: ZodLazy<ZodString>;
               },
               $strict
             >
@@ -902,7 +902,7 @@ const WhistlePromptSchema: ZodDiscriminatedUnion<
             ZodObject<
               {
                 label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+                value: ZodLazy<ZodString>;
               },
               $strict
             >
@@ -936,7 +936,7 @@ const WhistlePromptSchema: ZodDiscriminatedUnion<
             ZodObject<
               {
                 label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+                value: ZodLazy<ZodString>;
               },
               $strict
             >
@@ -971,7 +971,7 @@ const WhistlePromptSchema: ZodDiscriminatedUnion<
             ZodObject<
               {
                 label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+                value: ZodLazy<ZodString>;
               },
               $strict
             >

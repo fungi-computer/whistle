@@ -358,7 +358,10 @@ const modalFields = {
   /** Short label for `body`, drawn in the facts' label column. */
   bodyLabel: /* @__PURE__ */ shortText.optional(),
   /** Everything else (full text, IDs, paths, raw errors), shown on demand. */
-  details: /* @__PURE__ */ z.array(fact).max(24).optional(),
+  details: /* @__PURE__ */ z
+    .array(z.object({ label: shortText, value: meaningful }).strict())
+    .max(24)
+    .optional(),
 };
 
 /** Validate renderer-neutral interaction prompts received from a host. */
