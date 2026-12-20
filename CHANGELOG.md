@@ -1,5 +1,14 @@
 # @fungi.computer/whistle
 
+## 0.5.0
+
+### Minor Changes
+
+- Changes since 0.4.1:
+
+  - fix(tooling): pack each package once for every stranger proof
+  - feat(parakeet): show cost and smarts marks and sort the model picker
+
 ## 0.4.1
 
 ### Patch Changes

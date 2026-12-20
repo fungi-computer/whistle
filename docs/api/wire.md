@@ -833,183 +833,101 @@ A modal title: human words, short enough to read at a glance.
 ### WhistlePromptSchema
 
 ```ts
-const WhistlePromptSchema: ZodDiscriminatedUnion<
-  [
-    ZodObject<
-      {
-        summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        facts: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        details: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodLazy<ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        type: ZodLiteral<"choice">;
-        message: ZodPipe<ZodLazy<ZodString>, ZodString>;
-        current: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        collapsedGroup: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        options: ZodArray<
-          ZodObject<
-            {
-              value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              description: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-              group: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-              destructive: ZodOptional<ZodLiteral<true>>;
-            },
-            $strict
-          >
-        >;
-      },
-      $strict
-    >,
-    ZodObject<
-      {
-        summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        facts: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        details: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodLazy<ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        type: ZodLiteral<"text">;
-        message: ZodPipe<ZodLazy<ZodString>, ZodString>;
-        placeholder: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        secret: ZodOptional<ZodBoolean>;
-      },
-      $strict
-    >,
-    ZodObject<
-      {
-        summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        facts: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        details: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodLazy<ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        type: ZodLiteral<"confirmation">;
-        message: ZodPipe<ZodLazy<ZodString>, ZodString>;
-        confirmLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        cancelLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        destructive: ZodOptional<ZodLiteral<true>>;
-      },
-      $strict
-    >,
-    ZodObject<
-      {
-        summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        facts: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-        details: ZodOptional<
-          ZodArray<
-            ZodObject<
-              {
-                label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-                value: ZodLazy<ZodString>;
-              },
-              $strict
-            >
-          >
-        >;
-        type: ZodLiteral<"decision">;
-        message: ZodPipe<ZodLazy<ZodString>, ZodString>;
-        options: ZodArray<
-          ZodObject<
-            {
-              value: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              description: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-              destructive: ZodOptional<ZodLiteral<true>>;
-            },
-            $strict
-          >
-        >;
-        submitOnSelect: ZodOptional<ZodLiteral<true>>;
-        multiple: ZodOptional<ZodBoolean>;
-        other: ZodOptional<
-          ZodObject<
-            {
-              label: ZodPipe<ZodLazy<ZodString>, ZodString>;
-              placeholder: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-              maxLength: ZodNumber;
-              blank: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-            },
-            $strict
-          >
-        >;
-        escape: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
-      },
-      $strict
-    >,
-  ],
-  "type"
->;
+const WhistlePromptSchema: ZodDiscriminatedUnion<[ZodObject<{
+  summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  facts: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  }, $strict>>>;
+  body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  details: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodLazy<ZodString>;
+  }, $strict>>>;
+  type: ZodLiteral<"choice">;
+  message: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  current: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  collapsedGroup: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  sorts: ZodOptional<ZodArray<ZodObject<{
+     id: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  }, $strict>>>;
+  options: ZodArray<ZodObject<{
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     description: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+     group: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+     ranks: ZodOptional<ZodRecord<ZodPipe<ZodLazy<...>, ZodString>, ZodNumber>>;
+     marks: ZodOptional<ZodObject<{
+        cost: ZodOptional<...>;
+        smarts: ZodOptional<...>;
+     }, $strict>>;
+     destructive: ZodOptional<ZodLiteral<true>>;
+  }, $strict>>;
+}, $strict>, ZodObject<{
+  summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  facts: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  }, $strict>>>;
+  body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  details: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodLazy<ZodString>;
+  }, $strict>>>;
+  type: ZodLiteral<"text">;
+  message: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  placeholder: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  secret: ZodOptional<ZodBoolean>;
+}, $strict>, ZodObject<{
+  summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  facts: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  }, $strict>>>;
+  body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  details: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodLazy<ZodString>;
+  }, $strict>>>;
+  type: ZodLiteral<"confirmation">;
+  message: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  confirmLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  cancelLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  destructive: ZodOptional<ZodLiteral<true>>;
+}, $strict>, ZodObject<{
+  summary: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  facts: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  }, $strict>>>;
+  body: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  bodyLabel: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  details: ZodOptional<ZodArray<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     value: ZodLazy<ZodString>;
+  }, $strict>>>;
+  type: ZodLiteral<"decision">;
+  message: ZodPipe<ZodLazy<ZodString>, ZodString>;
+  options: ZodArray<ZodObject<{
+     value: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     description: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+     destructive: ZodOptional<ZodLiteral<true>>;
+  }, $strict>>;
+  submitOnSelect: ZodOptional<ZodLiteral<true>>;
+  multiple: ZodOptional<ZodBoolean>;
+  other: ZodOptional<ZodObject<{
+     label: ZodPipe<ZodLazy<ZodString>, ZodString>;
+     placeholder: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+     maxLength: ZodNumber;
+     blank: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+  }, $strict>>;
+  escape: ZodOptional<ZodPipe<ZodLazy<ZodString>, ZodString>>;
+}, $strict>], "type">;
 ```
 
 Validate renderer-neutral interaction prompts received from a host.

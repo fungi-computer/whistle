@@ -152,6 +152,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      message: ZodPipe<ZodLazy<...>, ZodString>;
      current: ZodOptional<ZodPipe<..., ...>>;
      collapsedGroup: ZodOptional<ZodPipe<..., ...>>;
+     sorts: ZodOptional<ZodArray<...>>;
      options: ZodArray<ZodObject<..., ...>>;
    }, $strict>, ZodObject<{
      summary: ZodOptional<ZodPipe<..., ...>>;
@@ -263,6 +264,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      message: string;
      current?: string;
      collapsedGroup?: string;
+     sorts?: object[];
      options: object[];
    }
      | {
@@ -366,6 +368,7 @@ const WhistleCatalogStepSchema: ZodPipe<ZodDiscriminatedUnion<[ZodObject<{
      message: string;
      current?: string;
      collapsedGroup?: string;
+     sorts?: object[];
      options: object[];
    }
      | {

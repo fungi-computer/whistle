@@ -344,6 +344,14 @@ const fact = /* @__PURE__ */ z
   .object({ label: shortText, value: shortText })
   .strict();
 
+/** A three-level mark with the words a screen reader and a hover read. */
+const choiceMark = /* @__PURE__ */ z
+  .object({
+    level: z.union([z.literal(1), z.literal(2), z.literal(3)]),
+    label: shortText,
+  })
+  .strict();
+
 /**
  * The modal anatomy every prompt shares. `message` is the title (human words,
  * at most 60 characters); the rest is optional and renders in this order.
@@ -376,6 +384,16 @@ export const WhistlePromptSchema = /* @__PURE__ */ z.discriminatedUnion(
         /** The option `value` that is current: marked and focused first. */
         current: /* @__PURE__ */ shortText.optional(),
         collapsedGroup: /* @__PURE__ */ shortText.optional(),
+        /** Orders the renderer can switch between; each option's `ranks` position it. */
+        sorts: /* @__PURE__ */ z
+          .array(
+            /* @__PURE__ */ z
+              .object({ id: shortText, label: shortText })
+              .strict(),
+          )
+          .min(2)
+          .max(4)
+          .optional(),
         options: /* @__PURE__ */ z
           .array(
             /* @__PURE__ */ z
@@ -384,6 +402,18 @@ export const WhistlePromptSchema = /* @__PURE__ */ z.discriminatedUnion(
                 label: shortText,
                 description: /* @__PURE__ */ shortText.optional(),
                 group: /* @__PURE__ */ shortText.optional(),
+                /** Position under each `sorts` id, 0 first; absent ids keep list order. */
+                ranks: /* @__PURE__ */ z
+                  .record(shortText, z.number().int().min(0).max(255))
+                  .optional(),
+                /** Level marks drawn after the label; an absent mark draws nothing. */
+                marks: /* @__PURE__ */ z
+                  .object({
+                    cost: /* @__PURE__ */ choiceMark.optional(),
+                    smarts: /* @__PURE__ */ choiceMark.optional(),
+                  })
+                  .strict()
+                  .optional(),
                 /** Drawn in the error tone; list it last and confirm it next. */
                 destructive: /* @__PURE__ */ z.literal(true).optional(),
               })
