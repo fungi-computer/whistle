@@ -122,7 +122,8 @@ Quick start.
 
 ### Classify a source for Agent execution
 
-See [Agent execution authority](#agent-execution-authority).
+See
+[Agent execution authority](https://docs.fungi.computer/whistle/quickstart/#agent-execution-authority).
 
 ### Bind a browser keyboard
 

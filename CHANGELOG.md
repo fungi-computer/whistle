@@ -1,5 +1,13 @@
 # @fungi.computer/whistle
 
+## 0.6.1
+
+### Patch Changes
+
+- Changes since 0.6.0:
+
+  - fix(docs): repair whistle authority link and gate assembled links
+
 ## 0.6.0
 
 ### Minor Changes
