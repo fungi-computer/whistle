@@ -62,6 +62,23 @@ render key Whistle mints: use it for React keys or dedupe, never build or parse
 it. Namespaces may contain colons (an App surface such as
 `installation:inkcap`); command ids may not.
 
+### Agent execution authority
+
+Every `origin: "agent"` invocation enters `WhistleAgentAuthority.run` before its
+handler, including host-native forms contributed directly with `contribute`.
+Without a host-owned `agentAuthority`, a contribution refuses Agent execution
+with `human_confirmation_required`. Human input still follows the normal
+handler.
+
+The trusted host classifies a source from its actual granted capabilities and
+supplies one `WhistleAgentAuthority("automatic" | "human")` per source lifetime.
+Never accept this classification from a guest declaration or tool arguments.
+Agar supplies the live authority for bridged App commands; direct invocation of
+its retained callback enters the same owner. `requireHuman()` is sticky and
+refuses changes while an Agent handler is running, including asynchronous work.
+Lease updates retain the authority, and snapshots never serialize it. Unknown
+sources remain refused until the host establishes their authority.
+
 ### Bind a browser keyboard
 
 ```sh
@@ -102,6 +119,10 @@ does not remove its DOM listeners. Commands still execute through Whistle.
 
 `whistle.contribute` adds it to the palette, slash and key surfaces. See the
 Quick start.
+
+### Classify a source for Agent execution
+
+See [Agent execution authority](#agent-execution-authority).
 
 ### Bind a browser keyboard
 
@@ -311,6 +332,22 @@ opaque JSON annotations. `action.presentation` is an optional local hint:
 owning client's own field or gesture bindings. A server capability must not
 prescribe its form, menu or other rendering. Human projections keep the hint.
 The agent projection drops it.
+
+### Live form commands
+
+A mounted form uses an ordinary command with `projections.agent` and the
+`x-whistle-form` annotation on its semantic `action.inputSchema`. The annotation
+is a JSON Schema for the explicitly exposed field paths. `formFields` from
+`@fungi.computer/whistle/wire` reads it through Zod. Agent projections retain
+semantic annotations while continuing to omit presentation metadata.
+
+Whistle owns the source execution refusal; the trusted host classifies actual
+grants. Caps' `formCommand` adapter owns the real TanStack form binding, Agar
+admits its command against the App Release, and Knapsack exposes `ui.form` over
+the existing browser connection. Disposing the command withdraws the live form.
+Unlike the retained Dashboard's static form declarations, field contracts are
+mounted runtime facts under the current Release model; an unmounted form is
+unavailable, not a stale handle.
 
 ## API reference
 

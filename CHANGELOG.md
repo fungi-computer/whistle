@@ -1,5 +1,14 @@
 # @fungi.computer/whistle
 
+## 0.6.0
+
+### Minor Changes
+
+- Changes since 0.5.0:
+
+  - fix(whistle): guard native agent execution and form schemas
+  - feat(whistle): expose mounted forms through agent ui tools
+
 ## 0.5.0
 
 ### Minor Changes

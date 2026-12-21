@@ -10,6 +10,7 @@ import {
 } from "../src/catalog.js";
 import {
   createWhistle,
+  WhistleAgentAuthority,
   type WhistleInteraction,
   type WhistleJsonObject,
   type WhistlePrompt,
@@ -353,6 +354,7 @@ describe("catalog commands", () => {
   it("refuses a prompt to an Agent", async () => {
     const whistle = createWhistle();
     whistle.contribute({
+      agentAuthority: new WhistleAgentAuthority("automatic"),
       sourceId: "backend",
       namespace: "goal",
       commands: catalogCommands(parseCatalog(catalogFixture), () =>

@@ -96,6 +96,73 @@ Construct the provisional error for a valid post-close contribution.
 Error.constructor;
 ```
 
+---
+
+### WhistleAgentAuthority
+
+Host-owned execution authority, never accepted from command arguments or wire
+declarations. Classify from the source's actual grants. Human authority is
+sticky, and cannot be introduced while an Agent handler is still running.
+
+#### Constructors
+
+##### Constructor
+
+```ts
+new WhistleAgentAuthority(classification): WhistleAgentAuthority;
+```
+
+The trusted embedding host supplies the classification.
+
+###### Parameters
+
+| Parameter        | Type                       |
+| ---------------- | -------------------------- |
+| `classification` | `"automatic"` \| `"human"` |
+
+###### Returns
+
+[`WhistleAgentAuthority`](#whistleagentauthority)
+
+#### Methods
+
+##### requireHuman()
+
+```ts
+requireHuman(): void;
+```
+
+Restrict future Agent execution; an active handler fences grant changes.
+
+###### Returns
+
+`void`
+
+##### run()
+
+```ts
+run<T>(origin, handler): Promise<T>;
+```
+
+Execute through the same authority door for native and bridged handlers.
+
+###### Type Parameters
+
+| Type Parameter |
+| -------------- |
+| `T`            |
+
+###### Parameters
+
+| Parameter | Type                                                |
+| --------- | --------------------------------------------------- |
+| `origin`  | [`WhistleExecutionOrigin`](#whistleexecutionorigin) |
+| `handler` | () => `T` \| `Promise`\<`T`\>                       |
+
+###### Returns
+
+`Promise`\<`T`\>
+
 ## Type Aliases
 
 ### WhistleExecutionOrigin
@@ -326,6 +393,7 @@ type WhistleContribution = Readonly<{
   sourceId: string;
   namespace: string;
   scope?: string;
+  agentAuthority?: WhistleAgentAuthority;
   commands: readonly WhistleCommand<never>[];
 }>;
 ```

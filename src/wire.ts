@@ -681,3 +681,15 @@ export function decodePromptAnswer<Kind extends WhistlePrompt["type"]>(
 ) {
   return createPromptAnswerDecoder(prompt)(value);
 }
+
+const formInputDescription = z.object({
+  "x-whistle-form": WhistleJsonObjectSchema,
+});
+
+/** Read a live form's exposed field schema from its semantic action annotations. */
+export function formFields(
+  action: WhistleAction | undefined,
+): WhistleJsonObject | undefined {
+  const parsed = formInputDescription.safeParse(action?.inputSchema);
+  return parsed.success ? parsed.data["x-whistle-form"] : undefined;
+}

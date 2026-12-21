@@ -2,6 +2,7 @@ import { expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   createWhistle,
+  WhistleAgentAuthority,
   WhistleActionError,
   type WhistleAvailability,
   createWhistleKeymapAdapter,
@@ -313,6 +314,7 @@ it("keeps custom acquisition data local while exposing the same semantic action"
 it("returns explicit failures as JSON data while preserving domain receipts", async () => {
   const runtime = createWhistle();
   runtime.contribute({
+    agentAuthority: new WhistleAgentAuthority("automatic"),
     sourceId: "owner",
     namespace: "policy",
     commands: [
@@ -1386,6 +1388,7 @@ it("every origin uses one door with normalized in-scope execution outcomes", asy
   });
   const runtime = createWhistle();
   runtime.contribute({
+    agentAuthority: new WhistleAgentAuthority("automatic"),
     sourceId: "execution-source",
     namespace: "demo",
     commands: [
@@ -1690,4 +1693,103 @@ it("keys an App surface's commands by a typed namespace and id, even when the na
       ],
     }),
   ).toThrow("command ID must not contain a colon");
+});
+
+it("unclassified native contributions fail closed across lease updates", async () => {
+  const runtime = createWhistle();
+  const handler = vi.fn(() => "saved");
+  const lease = runtime.contribute({
+    sourceId: "native",
+    namespace: "native",
+    commands: [
+      {
+        id: "save",
+        title: "Save",
+        category: "Native",
+        projections: { agent: {} },
+        handler,
+      },
+    ],
+  });
+  const key = { namespace: "native", id: "save" };
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    expect(await runtime.execute(key, { origin: "agent" })).toMatchObject({
+      status: "failed",
+      error: { code: "human_confirmation_required" },
+    });
+    lease.update([
+      { id: "save", title: "Updated", category: "Native", handler },
+    ]);
+  }
+  expect(handler).not.toHaveBeenCalled();
+  expect(await runtime.execute(key, { origin: "browser" })).toEqual({
+    status: "handled",
+    result: "saved",
+  });
+  runtime.close();
+});
+
+it("source authority fences native grant changes through settlement, then stays human across lease updates", async () => {
+  const runtime = createWhistle();
+  const authority = new WhistleAgentAuthority("automatic");
+  let release: (() => void) | undefined;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const lease = runtime.contribute({
+    sourceId: "native",
+    namespace: "native",
+    agentAuthority: authority,
+    commands: [
+      {
+        id: "save",
+        title: "Save",
+        category: "Native",
+        projections: { agent: {} },
+        handler: () => pending,
+      },
+    ],
+  });
+  const key = { namespace: "native", id: "save" };
+  expect(runtime.snapshot().agent).toHaveLength(1);
+  expect(JSON.stringify(runtime.snapshot())).not.toContain("agentAuthority");
+  const first = runtime.execute(key, { origin: "agent" });
+  try {
+    expect(() => {
+      authority.requireHuman();
+    }).toThrow("Wait for the Agent's App command");
+  } finally {
+    release?.();
+    expect(await first).toEqual({ status: "handled" });
+  }
+  authority.requireHuman();
+  const replacement = vi.fn();
+  lease.update([
+    { id: "save", title: "Save", category: "Native", handler: replacement },
+  ]);
+  expect(await runtime.execute(key, { origin: "agent" })).toMatchObject({
+    status: "failed",
+    error: { code: "human_confirmation_required" },
+  });
+  expect(replacement).not.toHaveBeenCalled();
+  expect(await runtime.execute(key, { origin: "browser" })).toEqual({
+    status: "handled",
+  });
+  runtime.close();
+});
+
+it("source authority releases a failed Agent handler without weakening its classification", async () => {
+  const authority = new WhistleAgentAuthority("automatic");
+  const cause = new Error("Storage refused the write");
+  await expect(
+    authority.run("agent", () => {
+      throw cause;
+    }),
+  ).rejects.toBe(cause);
+  expect(() => {
+    authority.requireHuman();
+  }).not.toThrow();
+  await expect(
+    authority.run("agent", () => "must not run"),
+  ).rejects.toMatchObject({ code: "human_confirmation_required" });
 });

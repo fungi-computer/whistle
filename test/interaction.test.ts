@@ -2,6 +2,7 @@ import { describe, expect, expectTypeOf, it, vi } from "vitest";
 
 import {
   createWhistle,
+  WhistleAgentAuthority,
   type WhistleInteractionEnd,
   type WhistlePresenter,
   type WhistlePrompt,
@@ -409,6 +410,7 @@ describe("runtime presenter", () => {
       const { presenter, opened, ends } = recordingPresenter();
       whistle.present(presenter);
       whistle.contribute({
+        agentAuthority: new WhistleAgentAuthority("automatic"),
         sourceId: "permissions",
         namespace: "tui",
         commands: [
@@ -441,6 +443,7 @@ describe("runtime presenter", () => {
     const dispose = whistle.present(presenter);
     let seen = false;
     whistle.contribute({
+      agentAuthority: new WhistleAgentAuthority("automatic"),
       sourceId: "s",
       namespace: "account",
       commands: [

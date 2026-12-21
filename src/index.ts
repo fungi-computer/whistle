@@ -231,6 +231,52 @@ export function sameWhistleCommand(
   return left.namespace === right.namespace && left.id === right.id;
 }
 
+/**
+ * Host-owned execution authority, never accepted from command arguments or wire
+ * declarations. Classify from the source's actual grants. Human authority is
+ * sticky, and cannot be introduced while an Agent handler is still running.
+ */
+export class WhistleAgentAuthority {
+  #humanOnly: boolean;
+  #active = 0;
+
+  /** The trusted embedding host supplies the classification. */
+  constructor(classification: "automatic" | "human") {
+    this.#humanOnly = classification !== "automatic";
+  }
+
+  /** Restrict future Agent execution; an active handler fences grant changes. */
+  requireHuman(): void {
+    if (this.#active > 0)
+      throw new WhistleActionError(
+        "agent_command_in_progress",
+        "Wait for the Agent's App command before granting human-only access",
+      );
+    this.#humanOnly = true;
+  }
+
+  /** Execute through the same authority door for native and bridged handlers. */
+  async run<T>(
+    origin: WhistleExecutionOrigin,
+    handler: () => T | Promise<T>,
+  ): Promise<T> {
+    if (origin !== "agent") return await handler();
+    if (this.#humanOnly)
+      throw new WhistleActionError(
+        "human_confirmation_required",
+        "This App has human-only or unclassified access. Ask a person to perform this action. Agent commands are blocked until the host provides human confirmation.",
+      );
+    this.#active += 1;
+    try {
+      return await handler();
+    } finally {
+      this.#active -= 1;
+    }
+  }
+}
+
+const unclassifiedAgentAuthority = new WhistleAgentAuthority("human");
+
 /** One contribution of source-owned commands to a namespace. */
 export type WhistleContribution = Readonly<{
   /** Source authority identity for this contribution. */
@@ -243,6 +289,8 @@ export type WhistleContribution = Readonly<{
    * scope's alias or binding shadow the same global one.
    */
   scope?: string;
+  /** Trusted source authority. Omission refuses Agent execution, never human input. */
+  agentAuthority?: WhistleAgentAuthority;
   /** Ordered command definitions in this contribution. */
   commands: readonly WhistleCommand<never>[];
 }>;
@@ -518,8 +566,9 @@ export function createWhistle(): WhistleRuntime {
       if (key.namespace.trim().length === 0 || key.id.trim().length === 0)
         return { status: "invalid" };
       if (closed) return { status: "closed" };
-      const command = findCommand(key, liveContributions);
-      if (command === undefined) return { status: "missing" };
+      const found = findCommand(key, liveContributions);
+      if (found === undefined) return { status: "missing" };
+      const { command, agentAuthority } = found;
       let session: WhistleInteractionSession | undefined;
       try {
         const availability = readAvailability(command);
@@ -548,7 +597,9 @@ export function createWhistle(): WhistleRuntime {
             session.interaction.signal,
           ]);
         }
-        const result = await command.handler(executionInput);
+        const result = await agentAuthority.run(input.origin, () =>
+          command.handler(executionInput),
+        );
         session?.settle({ status: "handled" });
         return result === undefined
           ? { status: "handled" }
@@ -657,11 +708,18 @@ function mintCommandId(namespace: string, id: string): WhistleCommandId {
 function findCommand(
   key: WhistleCommandKey,
   liveContributions: readonly LiveContribution[],
-): CopiedCommand | undefined {
+):
+  | { command: CopiedCommand; agentAuthority: WhistleAgentAuthority }
+  | undefined {
   for (const live of liveContributions) {
     if (live.contribution.namespace !== key.namespace) continue;
     for (const command of live.contribution.commands)
-      if (command.id === key.id) return command;
+      if (command.id === key.id)
+        return {
+          command,
+          agentAuthority:
+            live.contribution.agentAuthority ?? unclassifiedAgentAuthority,
+        };
   }
   return undefined;
 }
@@ -735,6 +793,8 @@ function copyContribution(
     namespace: contribution.namespace,
     commands: contribution.commands.map(copyCommand),
   };
+  if (contribution.agentAuthority !== undefined)
+    Object.assign(copy, { agentAuthority: contribution.agentAuthority });
   return contribution.scope === undefined
     ? copy
     : { ...copy, scope: contribution.scope };
