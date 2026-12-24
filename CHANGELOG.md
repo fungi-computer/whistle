@@ -1,5 +1,14 @@
 # @fungi.computer/whistle
 
+## 0.7.0
+
+### Minor Changes
+
+- Changes since 0.6.1:
+
+  - fix(whistle): read a question from a host up to 0.163
+  - feat(approvals): show the whole request above the message box
+
 ## 0.6.1
 
 ### Patch Changes

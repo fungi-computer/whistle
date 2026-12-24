@@ -470,7 +470,7 @@ export const WhistlePromptSchema = /* @__PURE__ */ z.discriminatedUnion(
               options.length,
             "Decision option values must be unique",
           ),
-        /** Selecting one option submits it; focus and restored drafts never do. */
+        /** Sent by a host up to 0.163; read so its question still opens, and ignored. */
         submitOnSelect: /* @__PURE__ */ z.literal(true).optional(),
         /** More than one option may be picked. */
         multiple: /* @__PURE__ */ z.boolean().optional(),

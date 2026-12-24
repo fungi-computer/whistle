@@ -173,6 +173,12 @@ it("a multiple decision takes each offered option once", () => {
   expect(accepted({ selected: [] })).toBe(false);
 });
 
+it("a decision prompt from a host up to 0.163 still opens", () => {
+  expect(
+    parsePrompt({ ...decisionPrompt(), submitOnSelect: true }),
+  ).toMatchObject({ type: "decision", message: "Which database?" });
+});
+
 it("a decision prompt rejects repeated option values", () => {
   expect(() =>
     parsePrompt({
