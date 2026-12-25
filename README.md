@@ -15,6 +15,10 @@ flowchart LR
 
 ## Quick start
 
+```sh
+npm install @fungi.computer/whistle
+```
+
 This creates a runtime, contributes one command to the palette and slash
 surfaces, reads the snapshot, and runs the command:
 
@@ -346,8 +350,7 @@ Whistle owns the source execution refusal; the trusted host classifies actual
 grants. Caps' `formCommand` adapter owns the real TanStack form binding, Agar
 admits its command against the App Release, and Knapsack exposes `ui.form` over
 the existing browser connection. Disposing the command withdraws the live form.
-Unlike the retained Dashboard's static form declarations, field contracts are
-mounted runtime facts under the current Release model; an unmounted form is
+Field contracts exist only while the form is mounted; an unmounted form is
 unavailable, not a stale handle.
 
 ## API reference

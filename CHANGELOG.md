@@ -1,5 +1,13 @@
 # @fungi.computer/whistle
 
+## 0.7.1
+
+### Patch Changes
+
+- Changes since 0.7.0:
+
+  - fix(whistle): add the install command to the README
+
 ## 0.7.0
 
 ### Minor Changes
